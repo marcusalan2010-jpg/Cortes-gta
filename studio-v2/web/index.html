@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio-token" content="__STUDIO_TOKEN__">
+  <title>GTA Cut Studio 2.0</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <div><h1>GTA Cut Studio <span>2.0</span></h1><p id="project-label">Projeto sem título</p></div>
+    </div>
+    <div class="header-actions">
+      <button class="button button-quiet" type="button" id="projects-button">Projetos</button>
+      <button class="button button-quiet" type="button" id="open-button" disabled>Abrir vídeo</button>
+      <button class="button button-accent" type="button" id="save-button" disabled>Salvar projeto</button>
+      <input id="media-file" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.m4v,.avi,.mts,.m2ts" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel clips-panel" aria-labelledby="clips-title">
+      <div class="panel-bar">
+        <h2 id="clips-title">Cortes <span id="clip-count" class="count">0</span></h2>
+        <button type="button" class="button icon-button" id="new-clip" aria-label="Adicionar corte manual" title="Adicionar corte manual" disabled>+</button>
+      </div>
+      <div class="analysis-actions">
+        <button type="button" class="button button-accent" id="analyse-button" disabled><span aria-hidden="true">✦</span> Identificar destaques</button>
+      </div>
+      <div id="clip-list" class="clip-list"></div>
+      <p id="clip-empty" class="empty-copy">Importe um vídeo para identificar os destaques ou marcar um corte manual.</p>
+      <div class="panel-foot"><span class="local-dot"></span> Processamento local</div>
+    </aside>
+
+    <section class="panel monitor-panel" aria-labelledby="monitor-title">
+      <div class="panel-bar monitor-bar">
+        <div>
+          <h2 id="monitor-title">Monitor</h2>
+          <p id="source-meta" class="detail">Nenhum vídeo carregado</p>
+        </div>
+        <div class="segmented" aria-label="Modo de visualização">
+          <button type="button" id="source-button" aria-pressed="true" disabled>Original</button>
+          <button type="button" id="preview-tab" aria-pressed="false" disabled>Prévia 9:16</button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <video id="player" playsinline preload="metadata" aria-label="Monitor de vídeo" hidden></video>
+        <div class="frame-overlay" id="frame-overlay" aria-hidden="true" hidden></div>
+        <div id="stage-empty" class="stage-empty">
+          <div class="stage-symbol" aria-hidden="true"><span></span></div>
+          <h3 id="stage-title">Abra uma gameplay</h3>
+          <p id="stage-description">Selecione um vídeo ou solte o arquivo aqui.</p>
+          <button type="button" class="button button-outline" id="stage-open" disabled>Abrir vídeo</button>
+          <button type="button" class="button button-outline" id="proxy-button" hidden>Preparar versão para reprodução</button>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="transport-actions">
+          <button type="button" class="button icon-button" id="back-button" aria-label="Voltar 5 segundos" title="Voltar 5 segundos" disabled>−5</button>
+          <button type="button" class="button icon-button play-button" id="play-button" aria-label="Reproduzir" title="Reproduzir ou pausar" disabled><span aria-hidden="true"></span></button>
+          <button type="button" class="button icon-button" id="forward-button" aria-label="Avançar 5 segundos" title="Avançar 5 segundos" disabled>+5</button>
+        </div>
+        <div class="transport-time"><span id="player-time">00:00.000</span><span aria-hidden="true">/</span><span id="player-total">00:00.000</span></div>
+        <button class="button button-quiet mute-button" type="button" id="mute-button" aria-pressed="false" disabled>Silenciar</button>
+      </div>
+    </section>
+
+    <aside class="panel inspector-panel" aria-labelledby="inspector-title">
+      <div class="panel-bar"><h2 id="inspector-title">Editor do corte</h2></div>
+      <p id="inspector-empty" class="empty-copy">Selecione um corte na lista para ajustar o tempo, o quadro e as legendas.</p>
+      <form id="inspector" class="inspector" hidden>
+        <label class="field">Título do corte<input id="clip-title" maxlength="100" required></label>
+        <div id="clip-context" class="clip-context" hidden>
+          <p id="clip-reason"></p>
+          <dl id="clip-beats"></dl>
+        </div>
+
+        <div class="tabs" aria-label="Ajustes do corte">
+          <button type="button" id="bounds-tab" aria-controls="bounds-pane" aria-pressed="true">Corte e quadro</button>
+          <button type="button" id="captions-tab" aria-controls="captions-pane" aria-pressed="false">Legendas</button>
+        </div>
+
+        <section id="bounds-pane">
+          <div class="field-grid">
+            <label class="field">Início (s)<input type="number" id="start" step="0.001" min="0" inputmode="decimal"></label>
+            <label class="field">Fim (s)<input type="number" id="end" step="0.001" min="0" inputmode="decimal"></label>
+          </div>
+          <div class="marks">
+            <button type="button" class="button button-small" id="mark-start">Marcar início</button>
+            <button type="button" class="button button-small" id="mark-end">Marcar fim</button>
+          </div>
+          <label class="field pan-field">Posição horizontal <span class="ratio">9:16</span>
+            <input id="pan" type="range" min="0" max="100" step="1" value="50">
+          </label>
+          <div class="pan-scale"><span>Esquerda</span><button class="text-button" type="button" id="center-pan">Centralizar</button><span>Direita</span></div>
+        </section>
+
+        <section id="captions-pane" hidden>
+          <div class="caption-actions">
+            <button class="button button-small" type="button" id="add-caption">+ Legenda</button>
+            <button class="button button-small" type="button" id="import-srt">Importar SRT</button>
+            <input id="srt-file" type="file" accept=".srt,application/x-subrip,text/plain" hidden>
+          </div>
+          <button class="button button-small transcribe-button" type="button" id="transcribe-button" disabled>Transcrever áudio</button>
+          <p class="detail caption-help" id="caption-help">Os tempos das legendas começam no início do corte.</p>
+          <div class="caption-list" id="caption-list"></div>
+        </section>
+
+        <div class="inspector-actions">
+          <button type="button" class="button button-outline" id="render-preview">Gerar prévia</button>
+          <button type="button" class="button button-accent" id="export-button">Exportar MP4</button>
+        </div>
+        <button type="button" class="text-button delete-button" id="delete-clip">Excluir corte</button>
+      </form>
+    </aside>
+
+    <section class="panel timeline-panel" aria-labelledby="timeline-title">
+      <div class="panel-bar">
+        <h2 id="timeline-title">Linha do tempo</h2>
+        <span id="selection-duration" class="detail">Nenhum corte em edição</span>
+      </div>
+      <div class="timeline-body">
+        <div id="ruler" class="ruler" aria-hidden="true"></div>
+        <div class="track" id="track">
+          <input id="scrubber" type="range" min="0" max="0" value="0" step="0.001" aria-label="Posição na linha do tempo" disabled>
+          <div id="track-selection" class="track-selection" hidden>
+            <span id="track-title" class="track-title"></span>
+          </div>
+          <div id="track-peak" class="track-peak" title="Pico de atividade" aria-hidden="true" hidden></div>
+          <div id="playhead" class="playhead" aria-hidden="true" hidden></div>
+          <button id="handle-start" type="button" class="trim-handle trim-start" aria-label="Ajustar início do corte" title="Arraste ou use as setas para ajustar o início" hidden></button>
+          <button id="handle-end" type="button" class="trim-handle trim-end" aria-label="Ajustar fim do corte" title="Arraste ou use as setas para ajustar o fim" hidden></button>
+        </div>
+        <p class="detail track-help" id="track-help">Quando houver um corte selecionado, arraste suas bordas para ajustar a duração.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="status-bar">
+    <p id="status" role="status" aria-live="polite">Abrindo o estúdio…</p>
+    <div id="job-progress" class="job-progress" hidden>
+      <progress id="progress-bar" max="100" aria-label="Progresso da tarefa"></progress><span id="progress-value"></span>
+    </div>
+  </footer>
+
+  <dialog id="projects-dialog">
+    <div class="dialog-head"><h2>Projetos salvos</h2><form method="dialog"><button class="button icon-button" aria-label="Fechar" type="submit">×</button></form></div>
+    <div id="project-list" class="project-list"></div>
+    <p id="projects-empty" class="detail">Nenhum projeto salvo neste computador.</p>
+  </dialog>
+
+  <dialog id="save-dialog">
+    <form id="save-form">
+      <div class="dialog-head"><h2>Salvar projeto</h2><button class="button icon-button" type="button" id="close-save" aria-label="Fechar">×</button></div>
+      <label class="field">Nome do projeto<input id="save-name" required maxlength="100" autofocus></label>
+      <div class="dialog-actions">
+        <button type="button" class="button button-quiet" id="cancel-save">Cancelar</button>
+        <button type="submit" class="button button-accent">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
